@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StudySprint is a student productivity dashboard for tasks and Pomodoro focus sessions.">
+  <title>StudySprint</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d6b57'/%3E%3Cpath d='M8 10h16M8 16h10M8 22h13' stroke='%23f4fff9' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("studysprint-theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (error) {
+      /* Storage can be blocked; the default theme still works. */
+    }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7.5" height="7.5" rx="1.5"></rect>
+      <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"></rect>
+      <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"></rect>
+      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"></rect>
+    </symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24">
+      <path d="M9 6h12M9 12h12M9 18h12"></path>
+      <path d="M4 6.2 5.4 7.6 8 5"></path>
+      <path d="M4 12.2 5.4 13.6 8 11"></path>
+      <path d="M4 18.2 5.4 19.6 8 17"></path>
+    </symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24">
+      <circle cx="12" cy="13" r="8"></circle>
+      <path d="M12 9.5V13l2.4 1.6"></path>
+      <path d="M9 3.5h6"></path>
+      <path d="M12 3.5V5"></path>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M19.2 4.8l-1.6 1.6M6.4 17.6l-1.6 1.6"></path>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M16.5 3.2A8.8 8.8 0 1 0 20.8 16 7 7 0 0 1 16.5 3.2z"></path>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16"></path>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 9.2 17 19 7"></path>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="M4 20h4.2L19.2 9a1.8 1.8 0 0 0 0-2.6L17.6 4.8a1.8 1.8 0 0 0-2.6 0L4 15.8V20z"></path>
+      <path d="M13.8 6.2l4 4"></path>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M5 7h14"></path>
+      <path d="M9 7V5h6v2"></path>
+      <path d="M8 7l.8 12h6.4L16 7"></path>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18"></path>
+    </symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24">
+      <path d="M4 13.5 6.2 5h11.6L20 13.5"></path>
+      <path d="M4 13.5h4.2l1.2 2.2h5.2l1.2-2.2H20V19H4v-5.5z"></path>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">S</span>
+        <div>
+          <p class="brand-name">StudySprint</p>
+          <p class="brand-tag">Plan. Focus. Finish.</p>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <button type="button" class="nav-btn" data-view="dashboard" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+          Dashboard
+        </button>
+        <button type="button" class="nav-btn" data-view="tasks">
+          <svg class="icon" aria-hidden="true"><use href="#i-tasks"></use></svg>
+          Tasks
+        </button>
+        <button type="button" class="nav-btn" data-view="timer">
+          <svg class="icon" aria-hidden="true"><use href="#i-timer"></use></svg>
+          Pomodoro
+        </button>
+      </nav>
+
+      <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+        <span id="themeLabel">Dark mode</span>
+      </button>
+    </aside>
+
+    <div class="backdrop" id="backdrop" hidden></div>
+
+    <main id="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+        <p class="topbar-brand">StudySprint</p>
+      </header>
+
+      <section class="view" id="view-dashboard" data-view-panel="dashboard">
+        <div class="view-head">
+          <div>
+            <p class="eyebrow" id="greeting">Good evening</p>
+            <h1>Welcome back</h1>
+            <p class="date-line" id="todayDate"></p>
+          </div>
+          <button type="button" class="btn primary" id="dashAddBtn">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+            Add task
+          </button>
+        </div>
+
+        <div class="stats">
+          <article class="stat">
+            <p class="stat-label">Total tasks</p>
+            <p class="stat-value" id="statTotal">0</p>
+          </article>
+          <article class="stat">
+            <p class="stat-label">Completed</p>
+            <p class="stat-value" id="statDone">0</p>
+          </article>
+          <article class="stat">
+            <p class="stat-label">Pending</p>
+            <p class="stat-value" id="statPending">0</p>
+          </article>
+        </div>
+
+        <section class="panel" aria-labelledby="progressHeading">
+          <div class="panel-head">
+            <h2 id="progressHeading">Progress</h2>
+            <p class="progress-percent" id="progressPercent">0%</p>
+          </div>
+          <div
+            class="progress"
+            id="progress"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            aria-labelledby="progressHeading"
+          >
+            <span class="progress-fill" id="progressFill"></span>
+          </div>
+          <p class="muted" id="progressCaption">Add a task to start your sprint.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="upcomingHeading">
+          <div class="panel-head">
+            <h2 id="upcomingHeading">Up next</h2>
+          </div>
+          <div id="upcoming" class="upcoming"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-tasks" data-view-panel="tasks" hidden>
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Task board</p>
+            <h1>Tasks</h1>
+            <p class="muted" id="taskCount">No tasks yet</p>
+          </div>
+          <button type="button" class="btn primary" id="addTaskBtn">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+            Add task
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <p class="filter-label" id="statusFilterLabel">Status</p>
+            <div class="segment" role="group" aria-labelledby="statusFilterLabel">
+              <button type="button" class="chip" data-status="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-status="pending" aria-pressed="false">Pending</button>
+              <button type="button" class="chip" data-status="done" aria-pressed="false">Completed</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <p class="filter-label" id="priorityFilterLabel">Priority</p>
+            <div class="segment" role="group" aria-labelledby="priorityFilterLabel">
+              <button type="button" class="chip" data-priority="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-priority="high" aria-pressed="false">High</button>
+              <button type="button" class="chip" data-priority="medium" aria-pressed="false">Medium</button>
+              <button type="button" class="chip" data-priority="low" aria-pressed="false">Low</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="taskList" class="task-list"></div>
+        <div id="taskEmpty" class="empty" hidden>
+          <svg class="empty-icon" aria-hidden="true"><use href="#i-inbox"></use></svg>
+          <h2 id="emptyTitle">No tasks yet</h2>
+          <p id="emptyText">Add a task with a subject, priority, and due date.</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-timer" data-view-panel="timer" hidden>
+        <div class="view-head">
+          <div>
+            <p class="eyebrow">Focus clock</p>
+            <h1>Pomodoro</h1>
+            <p class="muted">25 minutes of focus, then a 5-minute short break.</p>
+          </div>
+        </div>
+
+        <div class="timer-layout">
+          <div class="mode-switch" role="group" aria-label="Timer mode">
+            <button type="button" class="chip" id="modeFocus" data-timer-mode="focus" aria-pressed="true">Focus · 25:00</button>
+            <button type="button" class="chip" id="modeBreak" data-timer-mode="break" aria-pressed="false">Short break · 05:00</button>
+          </div>
+
+          <div class="timer-ring" id="timerRing">
+            <div class="timer-face">
+              <p class="timer-kicker" id="timerModeLabel">Focus</p>
+              <p class="timer-digits" id="timeDisplay" role="timer" aria-live="polite" aria-atomic="true">25:00</p>
+              <p class="timer-status" id="timerStatus">Ready</p>
+            </div>
+          </div>
+
+          <p class="timer-message" id="timerMessage" aria-live="polite"></p>
+
+          <div class="timer-controls">
+            <button type="button" class="btn primary" id="startBtn">Start</button>
+            <button type="button" class="btn" id="pauseBtn" disabled>Pause</button>
+            <button type="button" class="btn" id="resetBtn">Reset</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="taskDialog" aria-labelledby="dialogTitle">
+    <form id="taskForm" novalidate>
+      <div class="modal-head">
+        <h2 id="dialogTitle">Add task</h2>
+        <button type="button" class="icon-btn" id="closeDialog" aria-label="Close dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="taskTitle">Title</label>
+        <input id="taskTitle" name="title" type="text" maxlength="80" required autocomplete="off" placeholder="Review chapter 4">
+        <p class="field-error" id="titleError" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="taskDescription">Description</label>
+        <textarea id="taskDescription" name="description" maxlength="400" rows="3" placeholder="What does finished look like?"></textarea>
+        <p class="field-error" id="descriptionError" hidden></p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="taskSubject">Subject</label>
+          <input id="taskSubject" name="subject" type="text" maxlength="40" required list="subjectList" placeholder="Biology" autocomplete="off">
+          <datalist id="subjectList">
+            <option value="Mathematics"></option>
+            <option value="Physics"></option>
+            <option value="Chemistry"></option>
+            <option value="Biology"></option>
+            <option value="Computer Science"></option>
+            <option value="History"></option>
+            <option value="Literature"></option>
+            <option value="Economics"></option>
+          </datalist>
+          <p class="field-error" id="subjectError" hidden></p>
+        </div>
+        <div class="field">
+          <label for="taskDue">Due date</label>
+          <input id="taskDue" name="due" type="date" required>
+          <p class="field-error" id="dueError" hidden></p>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend>Priority</legend>
+        <div class="segment">
+          <label class="choice">
+            <input type="radio" name="priority" value="low">
+            <span>Low</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="priority" value="medium" checked>
+            <span>Medium</span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="priority" value="high">
+            <span>High</span>
+          </label>
+        </div>
+        <p class="field-error" id="priorityError" hidden></p>
+      </fieldset>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelDialog">Cancel</button>
+        <button type="submit" class="btn primary" id="saveTaskBtn">Add task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal confirm" id="confirmDialog" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Delete this task?</h2>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="confirmCancel">Cancel</button>
+      <button type="button" class="btn danger" id="confirmDelete">Delete</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
